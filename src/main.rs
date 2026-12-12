@@ -3,9 +3,9 @@ use std::{io, time::Duration};
 use crossterm::{ExecutableCommand, event::{self, Event, KeyEventKind}, terminal};
 use ratatui::{Terminal, backend::CrosstermBackend, widgets::Paragraph};
 
-use crate::config::RENDER_TIME;
+use crate::game_config::RENDER_TIME;
 
-mod config;
+mod game_config;
 
 fn main() -> io::Result<()> {
     terminal::enable_raw_mode()?;
