@@ -1,11 +1,17 @@
 use std::{io, time::Duration};
 
-use crossterm::{ExecutableCommand, event::{self, Event, KeyEventKind}, terminal};
+use crossterm::{
+    ExecutableCommand,
+    event::{self, Event, KeyEventKind},
+    terminal,
+};
 use ratatui::{Terminal, backend::CrosstermBackend, widgets::Paragraph};
 
-use crate::game_config::RENDER_TIME;
+use crate::{game::Game, game_config::RENDER_TIME};
 
+mod game;
 mod game_config;
+mod player;
 
 fn main() -> io::Result<()> {
     terminal::enable_raw_mode()?;
@@ -16,26 +22,23 @@ fn main() -> io::Result<()> {
     let backend = CrosstermBackend::new(stdout);
     let mut terminal = Terminal::new(backend)?;
 
-    loop {
-        terminal.draw(|frame| {
-            let area = frame.area();
+    let mut game = Game::init();
 
-            let widget = Paragraph::new("Hello, world!");
-
-            frame.render_widget(widget, area);
-        })?;
+    while game.is_running() {
+        terminal.draw(|frame| game.ui(frame))?;
 
         if event::poll(Duration::from_secs_f64(RENDER_TIME))? {
-            if let Event::Key(k) = event::read()? && k.kind == KeyEventKind::Press {
-                break;
-            }
+            let event = event::read()?;
+            game.handle_event(event);
         }
     }
-    
+
     terminal::disable_raw_mode()?;
 
-    terminal.backend_mut().execute(terminal::LeaveAlternateScreen)?;
+    terminal
+        .backend_mut()
+        .execute(terminal::LeaveAlternateScreen)?;
     terminal.show_cursor()?;
-    
+
     Ok(())
 }
