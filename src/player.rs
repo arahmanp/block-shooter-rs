@@ -11,7 +11,7 @@ impl Player {
     pub fn new() -> Self {
         Player {
             position: BOARD_WIDTH / 2,
-            width: 7,
+            width: 5,
         }
     }
 
