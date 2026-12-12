@@ -1,10 +1,6 @@
 use std::{io, time::Duration};
 
-use crossterm::{
-    ExecutableCommand,
-    event,
-    terminal,
-};
+use crossterm::{ExecutableCommand, event, terminal};
 use ratatui::{Terminal, backend::CrosstermBackend};
 
 use crate::{game::Game, game_config::RENDER_TIME};
