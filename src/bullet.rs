@@ -30,7 +30,7 @@ impl WidgetRef for Bullet {
         let screen_x = self.position.0.round() as u16;
         let screen_y = self.position.1.round() as u16;
 
-        let style = Style::new().yellow();
+        let style = Style::new().red();
 
         buf.set_string(area.x + screen_x, area.y + screen_y, "█", style);
     }
