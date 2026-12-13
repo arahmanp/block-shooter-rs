@@ -3,10 +3,11 @@ use std::{io, time::Duration};
 use crossterm::{ExecutableCommand, event, terminal};
 use ratatui::{Terminal, backend::CrosstermBackend};
 
-use crate::{game::Game, config::RENDER_TIME};
+use crate::{config::RENDER_TIME, game::Game};
 
-mod game;
+mod bullet;
 mod config;
+mod game;
 mod player;
 
 fn main() -> io::Result<()> {
