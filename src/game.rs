@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use crossterm::event::{Event, KeyCode, KeyEventKind};
 use ratatui::{
     Frame,
@@ -7,14 +9,19 @@ use ratatui::{
 };
 
 use crate::{
+    block::GameBlock,
     bullet::Bullet,
-    config::{BOARD_HEIGHT, BOARD_WIDTH},
+    config::{
+        BLOCK_GENERATION_INTERVAL, BLOCK_HEIGHT, BLOCK_WIDTH, BOARD_HEIGHT, BOARD_WIDTH, TIMESTEP,
+    },
     player::Player,
 };
 
 pub struct Game {
     player: Player,
     bullets: Vec<Bullet>,
+    blocks: Vec<GameBlock>,
+    block_timer: Duration,
     is_running: bool,
     is_window_size_ok: bool,
 }
@@ -29,6 +36,8 @@ impl Game {
         Game {
             player: Player::new(),
             bullets: Vec::new(),
+            blocks: Vec::new(),
+            block_timer: Duration::ZERO,
             is_running: true,
             is_window_size_ok,
         }
@@ -38,7 +47,7 @@ impl Game {
         self.is_running
     }
 
-    fn shoot(&mut self) {
+    fn shoot_bullet(&mut self) {
         let new_bullet = self.player.shoot();
 
         if let Some(bullet) = new_bullet {
@@ -46,7 +55,7 @@ impl Game {
         }
     }
 
-    fn check_collision(&mut self) {
+    fn update_bullet_position(&mut self) {
         let mut i = 0_usize;
         let mut bullets_len = self.bullets.len();
 
@@ -67,14 +76,56 @@ impl Game {
         }
     }
 
+    fn generate_block(&mut self) {
+        self.block_timer += Duration::from_secs_f64(TIMESTEP);
+
+        if self.block_timer >= Duration::from_secs_f64(BLOCK_GENERATION_INTERVAL) {
+            let start_x = fastrand::u16(0..=(BOARD_WIDTH - BLOCK_WIDTH)) as f64;
+            let start_y = 0.0;
+            let end_x = start_x + BLOCK_WIDTH as f64 - 1.0;
+            let end_y = start_y + BLOCK_HEIGHT as f64 - 1.0;
+
+            let first_block = GameBlock::new((start_x, start_y), (end_x, end_y));
+
+            self.blocks.push(first_block);
+
+            self.block_timer -= Duration::from_secs_f64(BLOCK_GENERATION_INTERVAL)
+        }
+    }
+
+    fn update_block_position(&mut self) {
+        let mut i = 0_usize;
+        let mut blocks_len = self.blocks.len();
+
+        while i < blocks_len {
+            self.blocks[i].update_position();
+
+            if self.blocks[i].end().1 >= BOARD_HEIGHT as f64 - 1.0 {
+                if i != blocks_len - 1 {
+                    self.blocks.swap(i, blocks_len - 1);
+                }
+
+                self.blocks.pop().unwrap();
+
+                blocks_len -= 1;
+            } else {
+                i += 1;
+            }
+        }
+    }
+
     pub fn update_state(&mut self) {
         if !self.is_window_size_ok {
             return;
         }
 
-        self.shoot();
+        self.shoot_bullet();
 
-        self.check_collision();
+        self.generate_block();
+
+        self.update_bullet_position();
+
+        self.update_block_position();
     }
 
     pub fn handle_event(&mut self, event: Event) {
@@ -131,6 +182,10 @@ impl Game {
 
             for bullet in self.bullets.iter() {
                 bullet.render_ref(inner_area, frame.buffer_mut());
+            }
+
+            for block in self.blocks.iter() {
+                block.render_ref(inner_area, frame.buffer_mut());
             }
         } else {
             let error_msg = Paragraph::new(
