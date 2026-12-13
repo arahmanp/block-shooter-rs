@@ -38,17 +38,15 @@ impl Game {
         self.is_running
     }
 
-    pub fn update_state(&mut self) {
-        if !self.is_window_size_ok {
-            return;
-        }
-
+    fn shoot(&mut self) {
         let new_bullet = self.player.shoot();
 
         if let Some(bullet) = new_bullet {
             self.bullets.push(bullet);
         }
+    }
 
+    fn check_collision(&mut self) {
         let mut i = 0_usize;
         let mut bullets_len = self.bullets.len();
 
@@ -67,6 +65,16 @@ impl Game {
                 i += 1;
             }
         }
+    }
+
+    pub fn update_state(&mut self) {
+        if !self.is_window_size_ok {
+            return;
+        }
+
+        self.shoot();
+
+        self.check_collision();
     }
 
     pub fn handle_event(&mut self, event: Event) {
