@@ -2,7 +2,8 @@ use crossterm::event::{Event, KeyCode, KeyEventKind};
 use ratatui::{
     Frame,
     layout::Constraint,
-    widgets::{Block, BorderType, WidgetRef},
+    style::Style,
+    widgets::{Block, BorderType, Paragraph, WidgetRef, Wrap},
 };
 
 use crate::{
@@ -15,14 +16,21 @@ pub struct Game {
     player: Player,
     bullets: Vec<Bullet>,
     is_running: bool,
+    is_window_size_ok: bool,
 }
 
 impl Game {
-    pub fn init() -> Self {
+    pub fn init(window_size: (u16, u16)) -> Self {
+        let mut is_window_size_ok = true;
+        if window_size.0 < BOARD_WIDTH + 2 || window_size.1 < BOARD_HEIGHT + 2 {
+            is_window_size_ok = false;
+        }
+
         Game {
             player: Player::new(),
             bullets: Vec::new(),
             is_running: true,
+            is_window_size_ok,
         }
     }
 
@@ -31,6 +39,10 @@ impl Game {
     }
 
     pub fn update_state(&mut self) {
+        if !self.is_window_size_ok {
+            return;
+        }
+
         let new_bullet = self.player.shoot();
 
         if let Some(bullet) = new_bullet {
@@ -62,28 +74,52 @@ impl Game {
             && k.kind == KeyEventKind::Press
         {
             match k.code {
-                KeyCode::Char('a') => self.player.move_left(),
-                KeyCode::Char('d') => self.player.move_right(),
+                KeyCode::Char('a') => {
+                    if self.is_window_size_ok {
+                        self.player.move_left();
+                    }
+                }
+                KeyCode::Char('d') => {
+                    if self.is_window_size_ok {
+                        self.player.move_right();
+                    }
+                }
                 KeyCode::Char('q') => self.is_running = false,
                 _ => {}
             }
         }
+
+        if let Event::Resize(new_width, new_height) = event {
+            self.is_window_size_ok =
+                !(new_width < BOARD_WIDTH + 2 || new_height < BOARD_HEIGHT + 2);
+        }
     }
 
     pub fn ui(&self, frame: &mut Frame) {
-        let area = frame
-            .area()
-            .centered_vertically(Constraint::Length(BOARD_HEIGHT + 2))
-            .centered_horizontally(Constraint::Length(BOARD_WIDTH + 2));
+        let mut area = frame.area();
 
-        let block = Block::bordered().border_type(BorderType::Rounded);
-        let inner_area = block.inner(area);
+        if self.is_window_size_ok {
+            area = area
+                .centered_horizontally(Constraint::Length(BOARD_WIDTH + 2))
+                .centered_vertically(Constraint::Length(BOARD_HEIGHT + 2));
 
-        frame.render_widget(block, area);
-        self.player.render_ref(inner_area, frame.buffer_mut());
+            let block = Block::bordered().border_type(BorderType::Rounded);
+            let inner_area = block.inner(area);
 
-        for bullet in self.bullets.iter() {
-            bullet.render_ref(inner_area, frame.buffer_mut());
+            frame.render_widget(block, area);
+            self.player.render_ref(inner_area, frame.buffer_mut());
+
+            for bullet in self.bullets.iter() {
+                bullet.render_ref(inner_area, frame.buffer_mut());
+            }
+        } else {
+            let error_msg = Paragraph::new(
+                "Your terminal size is too small. Try resize the terminal or font size.",
+            )
+            .style(Style::new().red().bold())
+            .wrap(Wrap { trim: true });
+
+            frame.render_widget(error_msg, area);
         }
     }
 }

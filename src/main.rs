@@ -25,7 +25,7 @@ fn main() -> io::Result<()> {
     let backend = CrosstermBackend::new(stdout);
     let mut terminal = Terminal::new(backend)?;
 
-    let mut game = Game::init();
+    let mut game = Game::init(terminal::size()?);
 
     let mut previous = Instant::now();
     let mut accumulator = Duration::ZERO;
