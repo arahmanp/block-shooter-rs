@@ -95,19 +95,15 @@ impl Game {
 
     fn update_block_position(&mut self) {
         let mut i = 0_usize;
-        let mut blocks_len = self.blocks.len();
+        let blocks_len = self.blocks.len();
 
         while i < blocks_len {
             self.blocks[i].update_position();
 
             if self.blocks[i].end().1 >= BOARD_HEIGHT as f64 - 1.0 {
-                if i != blocks_len - 1 {
-                    self.blocks.swap(i, blocks_len - 1);
-                }
+                self.is_running = false;
 
-                self.blocks.pop().unwrap();
-
-                blocks_len -= 1;
+                return;
             } else {
                 i += 1;
             }
