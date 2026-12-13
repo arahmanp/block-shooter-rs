@@ -1,6 +1,9 @@
 use crossterm::event::{Event, KeyCode, KeyEventKind};
 use ratatui::{
-    Frame, layout::{Constraint, Layout}, style::Style, widgets::{Block, BorderType, Paragraph, WidgetRef, Wrap},
+    Frame,
+    layout::{Constraint, Layout},
+    style::Style,
+    widgets::{Block, BorderType, Paragraph, WidgetRef, Wrap},
 };
 
 use crate::{
@@ -100,10 +103,9 @@ impl Game {
                 .centered_horizontally(Constraint::Length(BOARD_WIDTH + 2))
                 .centered_vertically(Constraint::Length(BOARD_HEIGHT + 3));
 
-            let layout = Layout::vertical([
-                Constraint::Length(1),
-                Constraint::Length(BOARD_HEIGHT + 2),
-            ]).split(area);
+            let layout =
+                Layout::vertical([Constraint::Length(1), Constraint::Length(BOARD_HEIGHT + 2)])
+                    .split(area);
 
             let score_area = layout[0];
             let game_area = layout[1];
