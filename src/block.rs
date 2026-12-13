@@ -32,7 +32,7 @@ impl GameBlock {
         self.end
     }
 
-    pub fn difficulty(self) -> u16 {
+    pub fn difficulty(&self) -> u16 {
         self.difficulty
     }
 
