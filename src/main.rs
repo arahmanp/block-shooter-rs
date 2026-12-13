@@ -1,9 +1,9 @@
-use std::{io, time::Duration};
+use std::{io, time::{Duration, Instant}};
 
 use crossterm::{ExecutableCommand, event, terminal};
 use ratatui::{Terminal, backend::CrosstermBackend};
 
-use crate::{config::RENDER_TIME, game::Game};
+use crate::{config::{RENDER_TIME, TIMESTEP}, game::Game};
 
 mod bullet;
 mod config;
@@ -21,8 +21,23 @@ fn main() -> io::Result<()> {
 
     let mut game = Game::init();
 
+    let mut previous = Instant::now();
+    let mut accumulator = Duration::ZERO;
+
     while game.is_running() {
         terminal.draw(|frame| game.ui(frame))?;
+
+        let now = Instant::now();
+        let frame_time = now - previous;
+        previous = now;
+
+        accumulator += frame_time;
+
+        while accumulator >= Duration::from_secs_f64(TIMESTEP) {
+            game.update_state();
+
+            accumulator -= Duration::from_secs_f64(TIMESTEP);
+        }
 
         if event::poll(Duration::from_secs_f64(RENDER_TIME))? {
             let event = event::read()?;

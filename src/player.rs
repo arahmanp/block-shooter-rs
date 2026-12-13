@@ -1,17 +1,27 @@
+use std::time::Duration;
+
 use ratatui::{buffer::Buffer, layout::Rect, style::Style, widgets::WidgetRef};
 
-use crate::config::BOARD_WIDTH;
+use crate::{
+    bullet::Bullet,
+    config::{BOARD_HEIGHT, BOARD_WIDTH, TIMESTEP},
+};
 
 const PLAYER_WIDTH: u16 = 5;
 
+const FIRE_RATE: f64 = 0.5;
+const FIRE_INTERVAL: f64 = 1.0 / FIRE_RATE;
+
 pub struct Player {
     position: u16,
+    fire_timer: Duration,
 }
 
 impl Player {
     pub fn new() -> Self {
         Player {
             position: BOARD_WIDTH / 2,
+            fire_timer: Duration::ZERO,
         }
     }
 
@@ -26,6 +36,20 @@ impl Player {
             self.position += 1;
         }
     }
+
+    pub fn shoot(&mut self) -> Option<Bullet> {
+        self.fire_timer += Duration::from_secs_f64(TIMESTEP);
+
+        if self.fire_timer >= Duration::from_secs_f64(FIRE_INTERVAL) {
+            let bullet = Bullet::new((self.position as f64, BOARD_HEIGHT as f64 - 3.0));
+
+            self.fire_timer -= Duration::from_secs_f64(FIRE_INTERVAL);
+
+            return Some(bullet);
+        }
+
+        None
+    }
 }
 
 impl WidgetRef for Player {
@@ -34,13 +58,13 @@ impl WidgetRef for Player {
         let style = Style::new().white();
 
         for x in start_col..(start_col + PLAYER_WIDTH) {
-            buf.set_string(area.x + x, area.y + area.height - 1, "█", style);
+            buf.set_string(area.x + x, area.y + BOARD_HEIGHT - 1, "█", style);
         }
 
         start_col += 1;
 
         for x in start_col..(start_col + PLAYER_WIDTH - 2) {
-            buf.set_string(area.x + x, area.y + area.height - 2, "▄", style);
+            buf.set_string(area.x + x, area.y + BOARD_HEIGHT - 2, "▄", style);
         }
     }
 }
