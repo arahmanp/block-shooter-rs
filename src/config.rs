@@ -4,3 +4,7 @@ pub const RENDER_TIME: f64 = 1.0 / FPS as f64;
 pub const TIMESTEP: f64 = 1.0 / TPS as f64;
 pub const BOARD_WIDTH: u16 = 40;
 pub const BOARD_HEIGHT: u16 = 20;
+pub const PLAYER_WIDTH: u16 = 5;
+pub const FIRE_RATE: f64 = 1.0;
+pub const FIRE_INTERVAL: f64 = 1.0 / FIRE_RATE;
+pub const BULLET_VELOCITY: f64 = -5.0;

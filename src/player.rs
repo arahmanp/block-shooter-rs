@@ -4,13 +4,8 @@ use ratatui::{buffer::Buffer, layout::Rect, style::Style, widgets::WidgetRef};
 
 use crate::{
     bullet::Bullet,
-    config::{BOARD_HEIGHT, BOARD_WIDTH, TIMESTEP},
+    config::{BOARD_HEIGHT, BOARD_WIDTH, FIRE_INTERVAL, PLAYER_WIDTH, TIMESTEP},
 };
-
-const PLAYER_WIDTH: u16 = 5;
-
-const FIRE_RATE: f64 = 0.5;
-const FIRE_INTERVAL: f64 = 1.0 / FIRE_RATE;
 
 pub struct Player {
     position: u16,
