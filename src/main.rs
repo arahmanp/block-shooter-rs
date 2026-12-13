@@ -1,9 +1,15 @@
-use std::{io, time::{Duration, Instant}};
+use std::{
+    io,
+    time::{Duration, Instant},
+};
 
 use crossterm::{ExecutableCommand, event, terminal};
 use ratatui::{Terminal, backend::CrosstermBackend};
 
-use crate::{config::{RENDER_TIME, TIMESTEP}, game::Game};
+use crate::{
+    config::{RENDER_TIME, TIMESTEP},
+    game::Game,
+};
 
 mod bullet;
 mod config;
