@@ -1,5 +1,6 @@
 use std::{
     io,
+    thread::sleep,
     time::{Duration, Instant},
 };
 
@@ -51,6 +52,8 @@ fn main() -> io::Result<()> {
             game.handle_event(event);
         }
     }
+
+    sleep(Duration::from_secs(5));
 
     terminal::disable_raw_mode()?;
 
