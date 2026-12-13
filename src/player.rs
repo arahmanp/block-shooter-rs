@@ -42,7 +42,7 @@ impl Player {
         self.fire_timer += Duration::from_secs_f64(TIMESTEP);
 
         if self.fire_timer >= Duration::from_secs_f64(FIRE_INTERVAL) {
-            let bullet = Bullet::new((self.position as f64, BOARD_HEIGHT as f64 - 3.0));
+            let bullet = Bullet::new((self.position as f64, BOARD_HEIGHT as f64 - 2.0));
 
             self.fire_timer -= Duration::from_secs_f64(FIRE_INTERVAL);
 
