@@ -108,7 +108,7 @@ impl Game {
             let score_area = layout[0];
             let game_area = layout[1];
 
-            let score_text = format!("Score: {:.2}", self.player.score());
+            let score_text = format!("Score: {}", self.player.score());
             let score_text = Paragraph::new(score_text);
 
             let block = Block::bordered().border_type(BorderType::Rounded);
