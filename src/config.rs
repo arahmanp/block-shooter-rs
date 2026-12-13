@@ -8,3 +8,4 @@ pub const PLAYER_WIDTH: u16 = 5;
 pub const FIRE_RATE: f64 = 1.0;
 pub const FIRE_INTERVAL: f64 = 1.0 / FIRE_RATE;
 pub const BULLET_VELOCITY: f64 = -5.0;
+pub const BULLET_DAMAGE: f64 = 1.0;
