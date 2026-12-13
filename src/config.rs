@@ -13,3 +13,4 @@ pub const BLOCK_GENERATION_RATE: f64 = 1.0 / 2.0;
 pub const BLOCK_GENERATION_INTERVAL: f64 = 1.0 / BLOCK_GENERATION_RATE;
 pub const BLOCK_WIDTH: u16 = 5;
 pub const BLOCK_HEIGHT: u16 = 2;
+pub const BLOCK_VELOCITY: f64 = 1.0;
