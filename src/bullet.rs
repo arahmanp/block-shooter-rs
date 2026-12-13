@@ -16,12 +16,7 @@ impl Bullet {
     }
 
     pub fn update_position(&mut self) {
-        let new_position = (
-            self.position.0,
-            self.position.1 + BULLET_VELOCITY * TIMESTEP,
-        );
-
-        self.position = new_position;
+        self.position.1 += BULLET_VELOCITY * TIMESTEP;
     }
 }
 
