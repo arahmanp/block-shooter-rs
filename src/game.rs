@@ -6,7 +6,7 @@ use ratatui::{
 };
 
 use crate::{
-    game_config::{BOARD_HEIGHT, BOARD_WIDTH},
+    config::{BOARD_HEIGHT, BOARD_WIDTH},
     player::Player,
 };
 

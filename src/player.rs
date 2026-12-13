@@ -1,6 +1,6 @@
 use ratatui::{buffer::Buffer, layout::Rect, style::Style, widgets::WidgetRef};
 
-use crate::game_config::BOARD_WIDTH;
+use crate::config::BOARD_WIDTH;
 
 const PLAYER_WIDTH: u16 = 5;
 
