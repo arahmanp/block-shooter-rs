@@ -11,6 +11,7 @@ use crate::{
     game::Game,
 };
 
+mod block;
 mod bullet;
 mod config;
 mod game;
