@@ -51,6 +51,10 @@ impl Player {
 
         None
     }
+
+    pub fn update_score(&mut self) {
+        self.score += 1;
+    }
 }
 
 impl WidgetRef for Player {
