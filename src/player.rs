@@ -10,6 +10,7 @@ use crate::{
 pub struct Player {
     position: u16,
     fire_timer: Duration,
+    score: f64,
 }
 
 impl Player {
@@ -17,7 +18,12 @@ impl Player {
         Player {
             position: BOARD_WIDTH / 2,
             fire_timer: Duration::ZERO,
+            score: 0.0,
         }
+    }
+
+    pub fn score(&self) -> f64 {
+        self.score
     }
 
     pub fn move_left(&mut self) {
