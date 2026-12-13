@@ -110,6 +110,60 @@ impl Game {
         }
     }
 
+    pub fn check_collision(&mut self) {
+        let mut i = 0_usize;
+        let mut n_bullet = self.bullets.len();
+
+        while i < n_bullet {
+            let (bullet_x, bullet_y) = self.bullets[i].position();
+
+            let mut j = 0_usize;
+            let mut n_block = self.blocks.len();
+
+            let mut is_collide = false;
+
+            while j < n_block && !is_collide {
+                let (start_x, start_y) = self.blocks[j].start();
+                let (end_x, end_y) = self.blocks[j].end();
+
+                if bullet_x >= start_x
+                    && bullet_x <= end_x
+                    && bullet_y >= start_y
+                    && bullet_y <= end_y
+                {
+                    is_collide = true;
+
+                    self.player.update_score();
+                    self.blocks[j].hit();
+
+                    if i != n_bullet - 1 {
+                        self.bullets.swap(i, n_bullet - 1);
+                    }
+
+                    self.bullets.pop().unwrap();
+
+                    n_bullet -= 1;
+
+                    if self.blocks[j].difficulty() == 0 {
+                        if j != n_block - 1 {
+                            self.blocks.swap(j, n_block - 1);
+                        }
+
+                        self.blocks.pop().unwrap();
+
+                        n_block -= 1;
+                    }
+                }
+
+                j += 1;
+            }
+
+            if !is_collide {
+                i += 1;
+            }
+        }
+    }
+
     pub fn update_state(&mut self) {
         if !self.is_window_size_ok {
             return;
@@ -122,6 +176,8 @@ impl Game {
         self.update_bullet_position();
 
         self.update_block_position();
+
+        self.check_collision();
     }
 
     pub fn handle_event(&mut self, event: Event) {
