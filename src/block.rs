@@ -5,16 +5,16 @@ use ratatui::{
     widgets::WidgetRef,
 };
 
-use crate::config::BULLET_DAMAGE;
+use crate::config::{BLOCK_VELOCITY, BULLET_DAMAGE, TIMESTEP};
 
 pub struct GameBlock {
-    start: (u16, u16),
-    end: (u16, u16),
+    start: (f64, f64),
+    end: (f64, f64),
     difficulty: u16,
 }
 
 impl GameBlock {
-    pub fn new(start: (u16, u16), end: (u16, u16)) -> Self {
+    pub fn new(start: (f64, f64), end: (f64, f64)) -> Self {
         let difficulty = fastrand::u16(1..=5);
 
         GameBlock {
@@ -24,11 +24,11 @@ impl GameBlock {
         }
     }
 
-    pub fn start(&self) -> (u16, u16) {
+    pub fn start(&self) -> (f64, f64) {
         self.start
     }
 
-    pub fn end(&self) -> (u16, u16) {
+    pub fn end(&self) -> (f64, f64) {
         self.end
     }
 
@@ -43,12 +43,20 @@ impl GameBlock {
             self.difficulty = 0;
         }
     }
+
+    pub fn update_position(&mut self) {
+        self.start.1 += BLOCK_VELOCITY * TIMESTEP;
+        self.end.1 += BLOCK_VELOCITY * TIMESTEP;
+    }
 }
 
 impl WidgetRef for GameBlock {
     fn render_ref(&self, area: Rect, buf: &mut Buffer) {
         let (start_x, start_y) = self.start;
         let (end_x, end_y) = self.end;
+
+        let (start_x, start_y) = (start_x.round() as u16, start_y.round() as u16);
+        let (end_x, end_y) = (end_x.round() as u16, end_y.round() as u16);
 
         let color = match self.difficulty {
             1 => Color::Rgb(34, 197, 94),
