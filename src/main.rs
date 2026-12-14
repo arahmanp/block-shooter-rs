@@ -13,6 +13,7 @@ use crate::{
 };
 
 mod block;
+mod board;
 mod bullet;
 mod game;
 mod player;
