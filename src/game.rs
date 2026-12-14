@@ -29,7 +29,7 @@ pub struct Game {
 impl Game {
     pub fn init(window_size: (u16, u16)) -> Self {
         let mut is_window_size_ok = true;
-        if window_size.0 < BOARD_WIDTH + 2 || window_size.1 < BOARD_HEIGHT + 2 {
+        if window_size.0 < BOARD_WIDTH + 2 || window_size.1 < BOARD_HEIGHT + 4 {
             is_window_size_ok = false;
         }
 
@@ -202,7 +202,7 @@ impl Game {
 
         if let Event::Resize(new_width, new_height) = event {
             self.is_window_size_ok =
-                !(new_width < BOARD_WIDTH + 2 || new_height < BOARD_HEIGHT + 2);
+                !(new_width < BOARD_WIDTH + 2 || new_height < BOARD_HEIGHT + 4);
         }
     }
 
