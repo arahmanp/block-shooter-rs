@@ -1,6 +1,6 @@
 use ratatui::{buffer::Buffer, layout::Rect, style::Style, widgets::WidgetRef};
 
-use crate::config::{BULLET_VELOCITY, TIMESTEP};
+use crate::setting::{BULLET_VELOCITY, TIMESTEP};
 
 pub struct Bullet {
     position: (f64, f64),

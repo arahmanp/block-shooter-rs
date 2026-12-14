@@ -5,7 +5,7 @@ use ratatui::{
     widgets::WidgetRef,
 };
 
-use crate::config::{BLOCK_VELOCITY, BULLET_DAMAGE, TIMESTEP};
+use crate::setting::{BLOCK_VELOCITY, BULLET_DAMAGE, TIMESTEP};
 
 pub struct GameBlock {
     start: (f64, f64),

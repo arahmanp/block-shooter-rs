@@ -8,15 +8,15 @@ use crossterm::{ExecutableCommand, event, terminal};
 use ratatui::{Terminal, backend::CrosstermBackend};
 
 use crate::{
-    config::{RENDER_TIME, TIMESTEP},
     game::Game,
+    setting::{RENDER_TIME, TIMESTEP},
 };
 
 mod block;
 mod bullet;
-mod config;
 mod game;
 mod player;
+mod setting;
 
 fn main() -> io::Result<()> {
     terminal::enable_raw_mode()?;

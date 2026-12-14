@@ -4,7 +4,7 @@ use ratatui::{buffer::Buffer, layout::Rect, style::Style, widgets::WidgetRef};
 
 use crate::{
     bullet::Bullet,
-    config::{BOARD_HEIGHT, BOARD_WIDTH, FIRE_INTERVAL, PLAYER_WIDTH, TIMESTEP},
+    setting::{BOARD_HEIGHT, BOARD_WIDTH, FIRE_INTERVAL, PLAYER_WIDTH, TIMESTEP},
 };
 
 pub struct Player {

@@ -11,11 +11,11 @@ use ratatui::{
 use crate::{
     block::GameBlock,
     bullet::Bullet,
-    config::{
+    player::Player,
+    setting::{
         BLOCK_GENERATION_INTERVAL, BLOCK_HEIGHT, BLOCK_WIDTH, BOARD_HEIGHT, BOARD_WIDTH,
         GAME_AREA_HEIGHT, GAME_AREA_WIDTH, TIMESTEP,
     },
-    player::Player,
 };
 
 pub struct Game {
