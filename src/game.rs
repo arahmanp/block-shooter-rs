@@ -3,7 +3,7 @@ use std::time::Duration;
 use crossterm::event::{Event, KeyCode, KeyEventKind};
 use ratatui::{
     Frame,
-    layout::{Constraint, Layout},
+    layout::{Alignment, Constraint, Layout},
     style::Style,
     widgets::{Block, BorderType, Paragraph, WidgetRef, Wrap},
 };
@@ -212,17 +212,24 @@ impl Game {
         if self.is_window_size_ok {
             area = area
                 .centered_horizontally(Constraint::Length(BOARD_WIDTH + 2))
-                .centered_vertically(Constraint::Length(BOARD_HEIGHT + 3));
+                .centered_vertically(Constraint::Length(BOARD_HEIGHT + 4));
 
-            let layout =
-                Layout::vertical([Constraint::Length(1), Constraint::Length(BOARD_HEIGHT + 2)])
-                    .split(area);
+            let layout = Layout::vertical([
+                Constraint::Length(1),
+                Constraint::Length(BOARD_HEIGHT + 2),
+                Constraint::Length(1),
+            ])
+            .split(area);
 
             let score_area = layout[0];
             let game_area = layout[1];
+            let control_area = layout[2];
 
             let score_text = format!("Score: {}", self.player.score());
-            let score_text = Paragraph::new(score_text);
+            let score_text = Paragraph::new(score_text).alignment(Alignment::Center);
+
+            let control_text = Paragraph::new("[A] Move left  [D] Move Right  [Q] Quit")
+                .alignment(Alignment::Center);
 
             let block = Block::bordered().border_type(BorderType::Rounded);
             let inner_area = block.inner(game_area);
@@ -239,6 +246,8 @@ impl Game {
             for block in self.blocks.iter() {
                 block.render_ref(inner_area, frame.buffer_mut());
             }
+
+            frame.render_widget(control_text, control_area);
         } else {
             let error_msg = Paragraph::new(
                 "Your terminal size is too small. Try resize the terminal or font size.",
