@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 use crossterm::event::{Event, KeyCode, KeyEventKind};
 use ratatui::{
     Frame,
@@ -9,20 +7,12 @@ use ratatui::{
 };
 
 use crate::{
-    block::GameBlock,
-    bullet::Bullet,
-    player::Player,
-    setting::{
-        BLOCK_GENERATION_INTERVAL, BLOCK_HEIGHT, BLOCK_WIDTH, BOARD_HEIGHT, BOARD_WIDTH,
-        GAME_AREA_HEIGHT, GAME_AREA_WIDTH, TIMESTEP,
-    },
+    board::Board,
+    setting::{BOARD_HEIGHT, GAME_AREA_HEIGHT, GAME_AREA_WIDTH},
 };
 
 pub struct Game {
-    player: Player,
-    bullets: Vec<Bullet>,
-    blocks: Vec<GameBlock>,
-    block_timer: Duration,
+    board: Board,
     is_running: bool,
     is_window_size_ok: bool,
 }
@@ -35,10 +25,7 @@ impl Game {
         }
 
         Game {
-            player: Player::new(),
-            bullets: Vec::new(),
-            blocks: Vec::new(),
-            block_timer: Duration::ZERO,
+            board: Board::new(),
             is_running: true,
             is_window_size_ok,
         }
@@ -48,129 +35,20 @@ impl Game {
         self.is_running
     }
 
-    fn shoot_bullet(&mut self) {
-        if let Some(bullet) = self.player.shoot() {
-            self.bullets.push(bullet);
-        }
-    }
-
-    fn update_bullet_position(&mut self) {
-        let mut i: usize = 0;
-        let mut bullets_len = self.bullets.len();
-
-        while i < bullets_len {
-            self.bullets[i].update_position();
-
-            if self.bullets[i].position().1 < 0.0 {
-                if i != bullets_len - 1 {
-                    self.bullets.swap(i, bullets_len - 1);
-                }
-
-                self.bullets.pop().unwrap();
-
-                bullets_len -= 1;
-            } else {
-                i += 1;
-            }
-        }
-    }
-
-    fn generate_block(&mut self) {
-        self.block_timer += Duration::from_secs_f64(TIMESTEP);
-
-        if self.block_timer >= Duration::from_secs_f64(BLOCK_GENERATION_INTERVAL) {
-            let start_x = fastrand::u16(0..=(BOARD_WIDTH - BLOCK_WIDTH)) as f64;
-            let start_y = 0.0;
-            let end_x = start_x + BLOCK_WIDTH as f64 - 1.0;
-            let end_y = start_y + BLOCK_HEIGHT as f64 - 1.0;
-
-            let new_block = GameBlock::new((start_x, start_y), (end_x, end_y));
-
-            self.blocks.push(new_block);
-
-            self.block_timer -= Duration::from_secs_f64(BLOCK_GENERATION_INTERVAL)
-        }
-    }
-
-    fn update_block_position(&mut self) {
-        for block in self.blocks.iter_mut() {
-            block.update_position();
-
-            if block.end().1 >= BOARD_HEIGHT as f64 - 1.0 {
-                self.is_running = false;
-                return;
-            }
-        }
-    }
-
-    pub fn check_collision(&mut self) {
-        let mut i: usize = 0;
-        let mut n_bullet = self.bullets.len();
-
-        while i < n_bullet {
-            let (bullet_x, bullet_y) = self.bullets[i].position();
-
-            let mut j: usize = 0;
-            let mut n_block = self.blocks.len();
-
-            let mut is_collide = false;
-
-            while j < n_block && !is_collide {
-                let (block_start_x, block_start_y) = self.blocks[j].start();
-                let (block_end_x, block_end_y) = self.blocks[j].end();
-
-                if bullet_x >= block_start_x
-                    && bullet_x <= block_end_x
-                    && bullet_y >= block_start_y
-                    && bullet_y <= block_end_y
-                {
-                    is_collide = true;
-
-                    self.player.update_score();
-                    self.blocks[j].hit();
-
-                    if i != n_bullet - 1 {
-                        self.bullets.swap(i, n_bullet - 1);
-                    }
-
-                    self.bullets.pop().unwrap();
-
-                    n_bullet -= 1;
-
-                    if self.blocks[j].difficulty() == 0 {
-                        if j != n_block - 1 {
-                            self.blocks.swap(j, n_block - 1);
-                        }
-
-                        self.blocks.pop().unwrap();
-
-                        n_block -= 1;
-                    }
-                }
-
-                j += 1;
-            }
-
-            if !is_collide {
-                i += 1;
-            }
-        }
-    }
-
     pub fn update_state(&mut self) {
         if !self.is_window_size_ok {
             return;
         }
 
-        self.shoot_bullet();
+        self.board.create_new_bullet();
 
-        self.generate_block();
+        self.board.create_new_block();
 
-        self.update_bullet_position();
+        self.board.update_bullet_position();
 
-        self.update_block_position();
+        self.board.update_block_position(&mut self.is_running);
 
-        self.check_collision();
+        self.board.check_collision();
     }
 
     pub fn handle_event(&mut self, event: Event) {
@@ -180,12 +58,12 @@ impl Game {
             match k.code {
                 KeyCode::Char('a') => {
                     if self.is_window_size_ok {
-                        self.player.move_left();
+                        self.board.move_player_left();
                     }
                 }
                 KeyCode::Char('d') => {
                     if self.is_window_size_ok {
-                        self.player.move_right();
+                        self.board.move_player_right();
                     }
                 }
                 KeyCode::Char('q') => self.is_running = false,
@@ -218,7 +96,8 @@ impl Game {
             let game_area = layout[1];
             let control_area = layout[2];
 
-            let score_text = format!("Score: {}", self.player.score());
+            let score = self.board.player_score();
+            let score_text = format!("Score: {}", score);
             let score_text = Paragraph::new(score_text).centered();
 
             let control_text = Paragraph::new("[A] Move left  [D] Move Right  [Q] Quit").centered();
@@ -229,15 +108,8 @@ impl Game {
             frame.render_widget(score_text, score_area);
 
             frame.render_widget(block, game_area);
-            self.player.render_ref(inner_area, frame.buffer_mut());
 
-            for bullet in self.bullets.iter() {
-                bullet.render_ref(inner_area, frame.buffer_mut());
-            }
-
-            for block in self.blocks.iter() {
-                block.render_ref(inner_area, frame.buffer_mut());
-            }
+            self.board.render_ref(inner_area, frame.buffer_mut());
 
             frame.render_widget(control_text, control_area);
         } else {
