@@ -52,11 +52,9 @@ impl GameBlock {
 
 impl WidgetRef for GameBlock {
     fn render_ref(&self, area: Rect, buf: &mut Buffer) {
-        let (start_x, start_y) = self.start;
-        let (end_x, end_y) = self.end;
-
-        let (start_x, start_y) = (start_x.round() as u16, start_y.round() as u16);
-        let (end_x, end_y) = (end_x.round() as u16, end_y.round() as u16);
+        let (screen_start_x, screen_start_y) =
+            (self.start.0.round() as u16, self.start.1.round() as u16);
+        let (screen_end_x, screen_end_y) = (self.end.0.round() as u16, self.end.1.round() as u16);
 
         let color = match self.difficulty {
             1 => Color::Rgb(34, 197, 94),
@@ -69,8 +67,8 @@ impl WidgetRef for GameBlock {
 
         let style = Style::new().fg(color);
 
-        for x in start_x..=end_x {
-            for y in start_y..=end_y {
+        for x in screen_start_x..=screen_end_x {
+            for y in screen_start_y..=screen_end_y {
                 buf.set_string(area.x + x, area.y + y, "█", style);
             }
         }
