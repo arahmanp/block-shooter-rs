@@ -3,7 +3,7 @@ use std::time::Duration;
 use crossterm::event::{Event, KeyCode, KeyEventKind};
 use ratatui::{
     Frame,
-    layout::{Alignment, Constraint, Layout},
+    layout::{Constraint, Layout},
     style::Style,
     widgets::{Block, BorderType, Paragraph, WidgetRef, Wrap},
 };
@@ -12,7 +12,8 @@ use crate::{
     block::GameBlock,
     bullet::Bullet,
     config::{
-        BLOCK_GENERATION_INTERVAL, BLOCK_HEIGHT, BLOCK_WIDTH, BOARD_HEIGHT, BOARD_WIDTH, TIMESTEP,
+        BLOCK_GENERATION_INTERVAL, BLOCK_HEIGHT, BLOCK_WIDTH, BOARD_HEIGHT, BOARD_WIDTH,
+        GAME_AREA_HEIGHT, GAME_AREA_WIDTH, TIMESTEP,
     },
     player::Player,
 };
@@ -29,7 +30,7 @@ pub struct Game {
 impl Game {
     pub fn init(window_size: (u16, u16)) -> Self {
         let mut is_window_size_ok = true;
-        if window_size.0 < BOARD_WIDTH + 2 || window_size.1 < BOARD_HEIGHT + 4 {
+        if window_size.0 < GAME_AREA_WIDTH || window_size.1 < GAME_AREA_HEIGHT {
             is_window_size_ok = false;
         }
 
@@ -48,15 +49,13 @@ impl Game {
     }
 
     fn shoot_bullet(&mut self) {
-        let new_bullet = self.player.shoot();
-
-        if let Some(bullet) = new_bullet {
+        if let Some(bullet) = self.player.shoot() {
             self.bullets.push(bullet);
         }
     }
 
     fn update_bullet_position(&mut self) {
-        let mut i = 0_usize;
+        let mut i: usize = 0;
         let mut bullets_len = self.bullets.len();
 
         while i < bullets_len {
@@ -85,51 +84,45 @@ impl Game {
             let end_x = start_x + BLOCK_WIDTH as f64 - 1.0;
             let end_y = start_y + BLOCK_HEIGHT as f64 - 1.0;
 
-            let first_block = GameBlock::new((start_x, start_y), (end_x, end_y));
+            let new_block = GameBlock::new((start_x, start_y), (end_x, end_y));
 
-            self.blocks.push(first_block);
+            self.blocks.push(new_block);
 
             self.block_timer -= Duration::from_secs_f64(BLOCK_GENERATION_INTERVAL)
         }
     }
 
     fn update_block_position(&mut self) {
-        let mut i = 0_usize;
-        let blocks_len = self.blocks.len();
+        for block in self.blocks.iter_mut() {
+            block.update_position();
 
-        while i < blocks_len {
-            self.blocks[i].update_position();
-
-            if self.blocks[i].end().1 >= BOARD_HEIGHT as f64 - 1.0 {
+            if block.end().1 >= BOARD_HEIGHT as f64 - 1.0 {
                 self.is_running = false;
-
                 return;
-            } else {
-                i += 1;
             }
         }
     }
 
     pub fn check_collision(&mut self) {
-        let mut i = 0_usize;
+        let mut i: usize = 0;
         let mut n_bullet = self.bullets.len();
 
         while i < n_bullet {
             let (bullet_x, bullet_y) = self.bullets[i].position();
 
-            let mut j = 0_usize;
+            let mut j: usize = 0;
             let mut n_block = self.blocks.len();
 
             let mut is_collide = false;
 
             while j < n_block && !is_collide {
-                let (start_x, start_y) = self.blocks[j].start();
-                let (end_x, end_y) = self.blocks[j].end();
+                let (block_start_x, block_start_y) = self.blocks[j].start();
+                let (block_end_x, block_end_y) = self.blocks[j].end();
 
-                if bullet_x >= start_x
-                    && bullet_x <= end_x
-                    && bullet_y >= start_y
-                    && bullet_y <= end_y
+                if bullet_x >= block_start_x
+                    && bullet_x <= block_end_x
+                    && bullet_y >= block_start_y
+                    && bullet_y <= block_end_y
                 {
                     is_collide = true;
 
@@ -202,7 +195,7 @@ impl Game {
 
         if let Event::Resize(new_width, new_height) = event {
             self.is_window_size_ok =
-                !(new_width < BOARD_WIDTH + 2 || new_height < BOARD_HEIGHT + 4);
+                !(new_width < GAME_AREA_WIDTH || new_height < GAME_AREA_HEIGHT);
         }
     }
 
@@ -211,8 +204,8 @@ impl Game {
 
         if self.is_window_size_ok {
             area = area
-                .centered_horizontally(Constraint::Length(BOARD_WIDTH + 2))
-                .centered_vertically(Constraint::Length(BOARD_HEIGHT + 4));
+                .centered_horizontally(Constraint::Length(GAME_AREA_WIDTH))
+                .centered_vertically(Constraint::Length(GAME_AREA_HEIGHT));
 
             let layout = Layout::vertical([
                 Constraint::Length(1),
@@ -226,10 +219,9 @@ impl Game {
             let control_area = layout[2];
 
             let score_text = format!("Score: {}", self.player.score());
-            let score_text = Paragraph::new(score_text).alignment(Alignment::Center);
+            let score_text = Paragraph::new(score_text).centered();
 
-            let control_text = Paragraph::new("[A] Move left  [D] Move Right  [Q] Quit")
-                .alignment(Alignment::Center);
+            let control_text = Paragraph::new("[A] Move left  [D] Move Right  [Q] Quit").centered();
 
             let block = Block::bordered().border_type(BorderType::Rounded);
             let inner_area = block.inner(game_area);
@@ -250,9 +242,10 @@ impl Game {
             frame.render_widget(control_text, control_area);
         } else {
             let error_msg = Paragraph::new(
-                "Your terminal size is too small. Try resize the terminal or font size.",
+                "Your terminal size is too small. Try resize the terminal window or font size.",
             )
             .style(Style::new().red().bold())
+            .centered()
             .wrap(Wrap { trim: true });
 
             frame.render_widget(error_msg, area);
