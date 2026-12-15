@@ -2,6 +2,10 @@
 
 Block Shooter is a small game that runs in your terminal. Move your ship, shoot the falling blocks, and try to get a high score before a block reaches the bottom of the board.
 
+<p align="center">
+  <img src="assets/game_demo.png" alt="A cute cat" width="500" align="center">
+</p>
+
 **Version 0.1.0 is the first release.** It may still have bugs or unexpected errors. The Windows build and macOS use have not been tested properly on native systems. If you find a problem, please send feedback to the developer through the project's GitHub page. Include your operating system and what happened; an error message or steps to reproduce the problem are helpful.
 
 ## Install and run
