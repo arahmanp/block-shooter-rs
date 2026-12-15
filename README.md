@@ -1,88 +1,106 @@
 # Block Shooter
 
-Block Shooter is a small game that runs in your terminal. Move your ship, shoot the blocks that fall from above, and try to get a high score before a block reaches the bottom of the board.
+Block Shooter is a small game that runs in your terminal. Move your ship, shoot the falling blocks, and try to get a high score before a block reaches the bottom of the board.
 
-The project is still in early development. This guide describes the game as it works today.
+**Version 0.1.0 is the first release.** It may still have bugs or unexpected errors. The Windows build and macOS use have not been tested properly on native systems. If you find a problem, please send feedback to the developer through the project's GitHub page. Include your operating system and what happened; an error message or steps to reproduce the problem are helpful.
 
-## Play the game
+## Install and run
 
-### Requirements
+The game needs a terminal window at least **43 columns wide and 24 rows tall**. If the window is too small, resize it before playing. Use the build for your operating system and processor type.
 
-- A terminal that supports the usual keyboard input and text colors.
-- A terminal window at least **43 columns wide and 24 rows tall**.
-- Rust and Cargo, if you are building the game from its source code.
+### Linux GNU x86-64
 
-If the terminal is too small, the game shows a message asking you to resize it. You can resize the terminal while the game is open.
+1. Open this project's **Releases** page on GitHub and download `block-shooter-v0.1.0-x86_64-linux-gnu.tar.gz`.
+2. Extract the archive. For example, from the directory where you downloaded it, run:
 
-### Start
+   ```sh
+   tar -xzf block-shooter-v0.1.0-x86_64-linux-gnu.tar.gz
+   ```
 
-From the project directory, run:
+3. Open a terminal in the directory that contains the extracted `block-shooter` executable. If extraction created a new folder, enter that folder first.
+4. Start the game:
+
+   ```sh
+   ./block-shooter
+   ```
+
+   If the system says the file is not executable, run `chmod +x ./block-shooter` and try again.
+
+If you want to start the game from any directory, you can place the executable in a directory that is included in your `PATH`. Then run `block-shooter` in your terminal. Make sure the executable permission is enabled.
+
+### Windows x86-64
+
+1. Open this project's **Releases** page on GitHub and download `block-shooter-v0.1.0-x86_64-windows.zip`.
+2. In File Explorer, right-click the ZIP file and choose **Extract All**.
+3. Open PowerShell or Windows Terminal in the folder that contains `block-shooter.exe`.
+4. Start the game:
+
+   ```powershell
+   .\block-shooter.exe
+   ```
+
+You can also add the folder containing `block-shooter.exe` to your Windows `PATH` if you want to start it from any directory.
+
+### macOS
+
+There is no prebuilt macOS executable in this release. To play on a Mac, build the game from its source code:
+
+1. Install Rust and Cargo if they are not already installed. See the [Rust installation guide](https://www.rust-lang.org/tools/install).
+2. Download or clone this project's source code and open a terminal in the project directory.
+3. Build the release executable:
+
+   ```sh
+   cargo build --release
+   ```
+
+4. Start the game:
+
+   ```sh
+   ./target/release/block-shooter
+   ```
+
+The first release has not been properly tested on a native macOS system, so you may see errors while building or running it. Please send the developer feedback if that happens.
+
+## Playing
+
+The game starts as soon as you run it. The ship fires automatically, so you do not need to press a fire button.
+
+| Key | Action |
+| --- | --- |
+| `a` | Move left |
+| `d` | Move right |
+| `q` | Quit |
+
+For game rules, scoring, and more playing tips, see [`HOW_TO_PLAY.md`](HOW_TO_PLAY.md).
+
+## Build and run from source
+
+This is a Rust 2024 project. With Rust and Cargo installed, run these commands from the project directory:
 
 ```sh
 cargo run
 ```
 
-The game starts as soon as it opens.
-
-### Controls
-
-| Key | Action |
-| --- | --- |
-| `A` | Move left |
-| `D` | Move right |
-| `Q` | Quit |
-
-The ship fires automatically, so there is no fire button. The game uses the lowercase `a`, `d`, and `q` keys.
-
-### Rules and score
-
-- Blocks appear at random positions along the top of the board and move down.
-- Each block is five cells wide and two cells tall. A new block appears about every 2.5 seconds.
-- Blocks have between one and five hit points. Their colors show their strength: green is weakest, then lime, yellow, orange, and red is strongest.
-- Each bullet hit removes one hit point and adds one point to your score. A block disappears when its hit points reach zero.
-- Your ship fires about twice per second. A bullet disappears when it hits a block or leaves the top of the board.
-- The round ends when any block reaches the bottom of the board. Try to destroy blocks before they get there.
-
-After the round ends, the game waits briefly before returning to the terminal.
-
-## Build and run as a developer
-
-This is a Rust 2024 project. To build it without starting the game, run:
+To build a release executable without starting the game, run:
 
 ```sh
-cargo build
+cargo build --release
 ```
 
-To check the source for compilation errors without producing a normal build, run:
+To check the source for compilation errors, run `cargo check`. To run the project's tests, run `cargo test`.
 
-```sh
-cargo check
-```
+The main dependencies are [Ratatui](https://ratatui.rs/) for drawing the terminal interface, [Crossterm](https://github.com/crossterm-rs/crossterm) for terminal input and setup, and `fastrand` for random block positions and strength. Cargo reads the dependencies from `Cargo.toml` and `Cargo.lock`.
 
-To run the project's tests, run:
+## Project layout
 
-```sh
-cargo test
-```
+- `src/main.rs` sets up the terminal and runs the game loop.
+- `src/game.rs` handles input, terminal size, game updates, and the score and controls display.
+- `src/board.rs` stores the player, bullets, and blocks, and manages their movement and collisions.
+- `src/player.rs`, `src/bullet.rs`, and `src/block.rs` define the game objects and their behavior.
+- `src/setting.rs` contains board size, speeds, firing rate, block generation rate, and game-loop timing.
+- `lab/player.py` is a small Python drawing experiment. The Rust game does not use it.
 
-The game uses Cargo to manage its dependencies. The main dependencies are [Ratatui](https://ratatui.rs/) for drawing the terminal interface, [Crossterm](https://github.com/crossterm-rs/crossterm) for terminal input and setup, and `fastrand` for random block positions and strength.
-
-## How the code is organized
-
-- `src/main.rs` sets up the terminal, runs the game loop, and restores the terminal when the game exits.
-- `src/game.rs` handles input, checks the terminal size, updates the game, and draws the score and controls.
-- `src/board.rs` stores the player, bullets, and blocks. It creates objects, moves them, checks hits, and draws the board.
-- `src/player.rs` controls the ship, automatic firing, and score.
-- `src/bullet.rs` defines bullet movement and drawing.
-- `src/block.rs` defines block strength, damage, movement, and color.
-- `src/setting.rs` contains the board size, speeds, firing rate, block generation rate, and game-loop timing.
-- `lab/player.py` is a small Python experiment that prints a ship shape. It is not used by the Rust game.
-
-The game updates at 30 steps per second. To tune its size or pace, start with the constants in `src/setting.rs`. The board is 41 columns by 20 rows, inside a bordered play area that is 43 columns by 24 rows.
-
-## Current scope
-
-The game is a single-player survival round. It starts directly in the game and currently has no menu, pause, or restart feature. The score counts bullet hits, not only blocks destroyed.
+The game updates 30 times per second. The board is 41 columns by 20 rows, inside a bordered play area that is 43 columns by 24 rows. To adjust the game size or pace, start with the constants in `src/setting.rs`.
 
 ## License
 
